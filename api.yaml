@@ -1,0 +1,412 @@
+openapi: 3.0.0
+info:
+  title: ods-product-lambda-api
+  description: API that helps to get the product data from ods
+  version: "1.0"
+paths:
+  /policies/status:
+    get:
+      operationId: get_version
+      responses:
+        '200':
+          description: 200 response
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Version"
+      x-openapi-router-controller: controllers.policies_controller 
+  /policies/{policy_id}:
+    get:
+      tags:
+      - policies
+      summary: gets policy records
+      operationId: get_policy
+      parameters:
+      - name: policy_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: 200 response
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/policy"
+        "404":
+          description: Not Found
+      security:
+        - api_access_key: []  
+          jwt: []
+      x-openapi-router-controller: controllers.policies_controller
+    patch:
+      tags:
+      - policies
+      summary: updates policy records
+      operationId: patch_policy
+      parameters:
+      - name: policy_id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              x-body-name: policy
+      responses:
+        "200":
+          description: updated policy
+        "400":
+          description: Bad/Invalid Input Parameter
+      security:
+        - api_access_key: []  
+          jwt: []
+      x-openapi-router-controller: controllers.policies_controller
+  /policies:
+    get:
+      tags:
+      - policies
+      summary: searches policy records
+      operationId: search_policy
+      parameters:
+      - name: ods_policy_id
+        in: query
+        description: pass an policy id for looking up policy records
+          data
+        required: false
+        schema:
+          type: string     
+        example: "524-508036-3"
+      - name: source_policy_id
+        in: query
+        description: pass an policy id for looking up policy records
+          data
+        required: false
+        schema:
+          type: string     
+        example: "524-508036-3"
+      - name: policy_id
+        in: query
+        description: pass an policy id for looking up policy records
+          data
+        required: false
+        schema:
+          type: string     
+        example: "524-508036-3"
+      - name: source_agency_id
+        in: query
+        description: pass an agency id for looking up policy records
+          data
+        required: false
+        schema:
+          type: string     
+        example: "9545"
+      - name: source_agency_contact_id
+        in: query
+        description: pass an agency contact id for looking up policy records
+          data
+        required: false
+        schema:
+          type: string     
+        example: "9545001"
+      - name: source_customer_id
+        in: query
+        description: pass an customer id for looking up policy records
+          data
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+        style: form
+        explode: false
+        examples:
+          oneId:
+            summary: Example of a single customer id
+            value: ["5"]   # ?ids=5
+          multipleIds:
+            summary: Example of multiple customer id
+            value: ["1", "5", "7"]   # ?ids=1,5,7
+      - name: source_customer_contact_id
+        in: query
+        description: pass an source customer contact id for looking up policy records
+          data
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+        style: form
+        explode: false
+        examples:
+          oneId:
+            summary: Example of a single customer contact id
+            value: ["5"]   # ?ids=5
+          multipleIds:
+            summary: Example of multiple customer contact id
+            value: ["1", "5", "7"]   # ?ids=1,5,7
+      - name: product_id
+        in: query
+        description: pass an product id for looking up policy records
+          data
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+        style: form
+        explode: false
+        examples:
+          oneId:
+            summary: Example of a single agency number
+            value: ["5"]   # ?ids=5
+          multipleIds:
+            summary: Example of multiple agency number
+            value: ["1", "5", "7"]   # ?ids=1,5,7
+      - name: effective_date
+        in: query
+        description: pass an effective date for looking up policy records
+          data
+        required: false
+        schema:
+          type: string  
+          format: date   
+        example: "2020-01-01"
+      - name: limit
+        in: query
+        description: pass an limit to return the numbers of items
+          data
+        required: false
+        schema:
+          type: integer
+          minimum: 0    
+          maximum: 1000     
+        example: 100
+      responses:
+        "200":
+          description: policy search results matching criteria
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: '#/components/schemas/policy'
+        "400":
+          description: Bad/Invalid Input Parameter
+      security:
+        - api_access_key: []  
+          jwt: []
+      x-openapi-router-controller: controllers.policies_controller    
+components:
+  securitySchemes:
+    api_access_key:
+      type: apiKey
+      name: X-ApiAccessKey
+      in: header
+      x-apikeyInfoFunc: helpers.authorizers.apikey_auth
+    jwt:
+      type: apiKey
+      name: OktaAuthorization
+      in: header
+      x-apikeyInfoFunc: helpers.authorizers.jwt_auth
+  schemas:
+    Empty:
+      type: object
+    Version:
+      type: object
+      properties:
+        api_version:
+          type: string
+        python_runtime_version:
+          type: string
+    policy:
+      required:
+      - source_policy_id
+      type: object
+      properties:
+        ods_policy_id:
+          type: string   
+          description: ODS Policy Id
+          example: P12345     
+        source_policy_id:
+          type: string
+          description: The Source Policy Id
+          example: 12345  
+          x-primary-key: true 
+        policy_id:
+          type: string
+          description: The Original Policy Id         
+          example: P12345
+        customer_id:
+          type: string
+          description: The Customer Id
+          example: 12345
+        source_customer_id:
+          type: string
+          description: The Source Customer Id
+          example: 12345
+        source_customer_contact_id:
+          type: string
+          description: The Source Customer Contact Id
+          example: 12345
+        product_id:
+          type: string
+          description: The Product Id
+          example: 12345
+        source_agency_id:
+          type: string
+          description: The Source Agency Id
+          example: 12345
+        source_agency_contact_id:
+          type: string
+          description: The Source Agency Contact Id
+          example: 12345 
+        account_id:
+          type: string
+          description: The Account Id
+          example: 12345        
+        balance_due:
+          type: number
+          description: balance due
+          format: float
+          example: 10
+        total_policy_premium:
+          type: number
+          description: total_policy_premium
+          format: float
+          example: 10  
+        total_taxes:
+          type: number
+          description: total_taxes
+          format: float
+          example: 10  
+        excess_policy_indicator:
+          type: string
+          description: The Customer Number
+          example: 12345
+        policy_state:
+          type: string
+          description: The Policy State
+          example: "NY"   
+        policy_status:
+          type: string
+          description: The Policy Status
+          example: "Active"
+        renewal_policy_id:
+          type: string
+          description: The renewal_policy_id
+          example: "P12345" 
+        new_renewal_indicator:
+          type: string
+          description: The new_renewal_indicator
+          example: "Y"     
+        effective_date:
+          type: string
+          description: The Effective Date
+          example: "2038-01-19"
+          format: date
+        expiration_date:
+          type: string
+          description: The Expiration Date
+          example: "2038-01-19"
+          format: date
+        cancel_date:
+          type: string
+          description: The cancel_date
+          example: "2038-01-19" 
+          format: date
+        original_effective_date:
+          type: string
+          description: The original_effective_date
+          example: "2038-01-19" 
+          format: date            
+        policy_activate_emp_id:
+          type: string
+          description: policy_activate_emp_id          
+          example: "test"  
+        commission_new_business:
+          type: number
+          description: commission_new_business
+          format: float
+          example: 10 
+        commission_renewal:
+          type: number
+          description: commission_renewal
+          format: float
+          example: 10 
+        account_balance:
+          type: number
+          description: account_balance
+          format: float
+          example: 10 
+        source_system:
+           type: string
+           description: source_system          
+           example: "AS400"  
+        source_code:
+           type: string
+           description: source_code          
+           example: "COVER WALLET RENEWAL"
+        NaveegoReplicationRecordId: 
+          type: string
+          description: NaveegoReplicationRecordId          
+          example: "NaveegoReplicationRecordId" 
+        ais_external_id:
+           type: string
+           description: ais_external_id          
+           example: "458058000-CPA-20210603"
+        invoice_number:
+           type: string
+           description: invoice_number          
+           example: "101270878"
+        invoice_date:
+           type: string
+           description: invoice_date          
+           example: "2024-01-01"
+           format: date
+      description: Policy Master
+      example:
+        ods_policy_id: "P12345"
+        source_policy_id: "009251-0122_831729000_20220201"
+        policy_id: "009251-0122"
+        customer_id: "12345" 
+        source_customer_id: "831729000_20220201" 
+        product_id: "d63b979d-ffda-4d98-b7f3-c21dffc2613d"
+        source_agency_id: "12345"
+        source_agency_contact_id: "12345"
+        account_id: ""               
+        balance_due: 10
+        total_policy_premium: 10
+        total_taxes: 10
+        excess_policy_indicator: "Y"
+        policy_state: "NY"
+        policy_status: "Pending"
+        renewal_policy_id : "P12345"
+        new_renewal_indicator: "R"  
+        effective_date:  "2038-01-19"
+        expiration_date: "2038-01-19"
+        cancel_date: "2038-01-19"
+        original_transaction_date: "2038-01-19"   
+        policy_activate_emp_id: "12345" 
+        commission_new_business: 10
+        commission_renewal: 10 
+        account_balance: 10  
+        source_system: "AS400"
+        source_code: "COVER WALLET RENEWAL"
+        NaveegoReplicationRecordId: "x" 
+        ais_external_id: "458058000-CPA-20210603"
+        invoice_number: "101270878"
+        invoice_date: "2024-01-01"
+      x-tablename: policy   
